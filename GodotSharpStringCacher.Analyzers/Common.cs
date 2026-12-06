@@ -36,6 +36,16 @@ public static class Common
 		description: "This foreach syntax is implicitly allocating a StringName or NodePath for each iteration. Consider making the allocation explicit or converting the enumerable beforehand."
 	);
 
+	internal static readonly DiagnosticDescriptor StringTypeParameterlessConstructorRule = new(
+		id: "GDS004",
+		title: "Unnecessarily constructing empty StringName/NodePath, which could be cached",
+		messageFormat: "Unnecessarily constructing empty {0}, which could be cached",
+		category: "Usage",
+		defaultSeverity: DiagnosticSeverity.Warning,
+		isEnabledByDefault: true,
+		description: "Consider removing the constructor in order to statically cache the empty StringName or NodePath."
+	);
+
 	internal static SyntaxNode AddUsingIfNecessary(SyntaxNode root, SemanticModel semanticModel, string typeName, int currentSpan, string @using = "Godot")
 	{
 		if (root is CompilationUnitSyntax compilationUnit)

@@ -9,7 +9,7 @@ namespace GodotSharpStringCacher.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConstStringConstructorAnalyzer : DiagnosticAnalyzer
 {
-	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule);
+	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule, Common.StringTypeParameterlessConstructorRule);
 
 	public override void Initialize(AnalysisContext context)
 	{
@@ -35,9 +35,16 @@ public sealed class ConstStringConstructorAnalyzer : DiagnosticAnalyzer
 				}
 			} opNew)
 		{
-			if (opNew.Arguments.IsEmpty
-				|| (opNew.Arguments is [IArgumentOperation stringArg]
-					&& NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type)))
+			if (opNew.Arguments.IsEmpty)
+			{
+				context.ReportDiagnostic(Diagnostic.Create(
+					Common.StringTypeParameterlessConstructorRule,
+					node.GetLocation(),
+					ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
+					ctorTypeName));
+			}
+			else if (opNew.Arguments is [IArgumentOperation stringArg]
+				&& NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type))
 			{
 				context.ReportDiagnostic(Diagnostic.Create(
 					Common.StringTypeConstructorWithConstantStringRule,

@@ -16,7 +16,7 @@ namespace GodotSharpStringCacher.Analyzers;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ConstStringConstructorCodeFixProvider)), Shared]
 public sealed class ConstStringConstructorCodeFixProvider : CodeFixProvider
 {
-	public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule.Id);
+	public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule.Id, Common.StringTypeParameterlessConstructorRule.Id);
 
 	// We cannot use WellKnownFixAllProviders.BatchFixer because it does not work when
 	// diagnostics have spans that overlap, which is possible with this code rule

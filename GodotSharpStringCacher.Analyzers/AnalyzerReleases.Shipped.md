@@ -21,3 +21,4 @@ GDS002  |  Usage   | Warning  | ConstStringConstructorAnalyzer
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-----------------
 GDS003  |  Usage   | Warning  | ForeachImplicitConversionAnalyzer
+GDS004  |  Usage   | Warning  | StringTypeParameterlessConstructorRule
