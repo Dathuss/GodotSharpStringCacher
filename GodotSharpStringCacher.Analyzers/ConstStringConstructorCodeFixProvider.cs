@@ -16,7 +16,7 @@ namespace GodotSharpStringCacher.Analyzers;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ConstStringConstructorCodeFixProvider)), Shared]
 public sealed class ConstStringConstructorCodeFixProvider : CodeFixProvider
 {
-	public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule.Id);
+	public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule.Id, Common.StringTypeParameterlessConstructorRule.Id);
 
 	// We cannot use WellKnownFixAllProviders.BatchFixer because it does not work when
 	// diagnostics have spans that overlap, which is possible with this code rule
@@ -74,7 +74,9 @@ public sealed class ConstStringConstructorCodeFixProvider : CodeFixProvider
 	static ExpressionSyntax ReplaceExpression(BaseObjectCreationExpressionSyntax expressionToReplace,
 		SemanticModel semanticModel, string typeName, ref bool needsUsing, CancellationToken ct)
 	{
-		ExpressionSyntax replacement = expressionToReplace.ArgumentList!.Arguments[0].Expression;
+		ExpressionSyntax replacement = (expressionToReplace.ArgumentList is null || expressionToReplace.ArgumentList.Arguments.Count == 0)
+			? SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(""))
+			: expressionToReplace.ArgumentList.Arguments[0].Expression;
 
 		TypeInfo typeInfo = semanticModel.GetTypeInfo(expressionToReplace, ct);
 

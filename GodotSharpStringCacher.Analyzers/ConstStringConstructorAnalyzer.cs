@@ -9,7 +9,7 @@ namespace GodotSharpStringCacher.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConstStringConstructorAnalyzer : DiagnosticAnalyzer
 {
-	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule);
+	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Common.StringTypeConstructorWithConstantStringRule, Common.StringTypeParameterlessConstructorRule);
 
 	public override void Initialize(AnalysisContext context)
 	{
@@ -32,15 +32,26 @@ public sealed class ConstStringConstructorAnalyzer : DiagnosticAnalyzer
 				{
 					ContainingAssembly.Name: "GodotSharp",
 					Name: string ctorTypeName and ("StringName" or "NodePath")
-				},
-				Arguments: [IArgumentOperation stringArg]
-			} && NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type))
+				}
+			} opNew)
 		{
-			context.ReportDiagnostic(Diagnostic.Create(
-				Common.StringTypeConstructorWithConstantStringRule,
-				node.GetLocation(),
-				ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
-				ctorTypeName));
+			if (opNew.Arguments.IsEmpty)
+			{
+				context.ReportDiagnostic(Diagnostic.Create(
+					Common.StringTypeParameterlessConstructorRule,
+					node.GetLocation(),
+					ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
+					ctorTypeName));
+			}
+			else if (opNew.Arguments is [IArgumentOperation stringArg]
+				&& NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type))
+			{
+				context.ReportDiagnostic(Diagnostic.Create(
+					Common.StringTypeConstructorWithConstantStringRule,
+					node.GetLocation(),
+					ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
+					ctorTypeName));
+			}
 		}
 	}
 }
