@@ -32,15 +32,19 @@ public sealed class ConstStringConstructorAnalyzer : DiagnosticAnalyzer
 				{
 					ContainingAssembly.Name: "GodotSharp",
 					Name: string ctorTypeName and ("StringName" or "NodePath")
-				},
-				Arguments: [IArgumentOperation stringArg]
-			} && NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type))
+				}
+			} opNew)
 		{
-			context.ReportDiagnostic(Diagnostic.Create(
-				Common.StringTypeConstructorWithConstantStringRule,
-				node.GetLocation(),
-				ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
-				ctorTypeName));
+			if (opNew.Arguments.IsEmpty
+				|| (opNew.Arguments is [IArgumentOperation stringArg]
+					&& NonConstStringOperatorAnalyzer.AnalyzeNestedOperations(stringArg.Value, Location.None, null, op.Type)))
+			{
+				context.ReportDiagnostic(Diagnostic.Create(
+					Common.StringTypeConstructorWithConstantStringRule,
+					node.GetLocation(),
+					ImmutableDictionary.CreateRange<string, string?>([new("typeName", ctorTypeName)]),
+					ctorTypeName));
+			}
 		}
 	}
 }

@@ -74,7 +74,9 @@ public sealed class ConstStringConstructorCodeFixProvider : CodeFixProvider
 	static ExpressionSyntax ReplaceExpression(BaseObjectCreationExpressionSyntax expressionToReplace,
 		SemanticModel semanticModel, string typeName, ref bool needsUsing, CancellationToken ct)
 	{
-		ExpressionSyntax replacement = expressionToReplace.ArgumentList!.Arguments[0].Expression;
+		ExpressionSyntax replacement = (expressionToReplace.ArgumentList is null || expressionToReplace.ArgumentList.Arguments.Count == 0)
+			? SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(""))
+			: expressionToReplace.ArgumentList.Arguments[0].Expression;
 
 		TypeInfo typeInfo = semanticModel.GetTypeInfo(expressionToReplace, ct);
 
